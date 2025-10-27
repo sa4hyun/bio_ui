@@ -1,0 +1,7 @@
+[server]
+# Streamlit이 네 앱을 찾을 파일 이름을 지정 (네가 'final.py'를 사용했다면)
+# mainModule = "final.py" 
+
+[runtime]
+# Python 3.10은 Streamlit에서 가장 안정적인 환경이야.
+python = "3.10"
