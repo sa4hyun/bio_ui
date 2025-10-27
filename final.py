@@ -4,21 +4,12 @@ import numpy as np
 import math
 import sys 
 
-# -----------------------------------------------------
-# 🚨 CONSTANTS DEFINITION: Based on 25 mm diameter
-# -----------------------------------------------------
-
 D_INITIAL_MM = 25.0
 R_INITIAL_MM = D_INITIAL_MM / 2.0
 A_INITIAL_MM2 = math.pi * (R_INITIAL_MM ** 2) # Initial Area (approx. 490.87 mm²)
 
-# -----------------------------------------------------
-# 🚨 CORE RESEARCH FUNCTIONS (Copper Cu2+ Ion)
-# -----------------------------------------------------
-
 def get_C_coefficients(T, Y_measured):
     """Calculates coefficients P, Q, R for the quadratic equation P*C^2 + Q*C + R = 0."""
-    # Coefficients derived from the paper's formula (rearranged for C)
     P = (8.6259 * T**2) + (0.4502 * T) + 0.0051
     Q = (-11754 * T**2) + (613.04 * T) - 7.0304
     R = (3000000 * T**2) - (175842 * T) + 2151 - Y_measured
@@ -44,30 +35,19 @@ def calculate_C(T, measured_Y):
     else:
         return np.nan
 
-# -----------------------------------------------------
-# UI SETUP
-# -----------------------------------------------------
 st.set_page_config(layout="wide")
 st.title("Development of a Novel Eco-Friendly Heavy Metal Detection Method")
 st.caption(f"Initial Diameter Standard: {D_INITIAL_MM} mm | Initial Area: {A_INITIAL_MM2:.3f} mm²")
 st.markdown("---")
-
-
-st.header("1. ImageJ Measurement Data and Conditions")
-
-# -----------------------------------------------------
-# INPUT SECTION
-# -----------------------------------------------------
+st.header("1. ImageJ Measurement Data and Conditions Input")
 
 input_col1, input_col2 = st.columns(2)
 
 with input_col1:
-    st.subheader("① Required Experiment Conditions")
+    st.subheader("① Required Experiment Conditions (Thickness)")
     
-    # T input (Required for C inversion)
     T_for_C = st.number_input("Film Thickness T (mm):", key="t_for_c", value=0.015, format="%.3f", help="Assumed thickness of the film used in the experiment.")
     
-    # T List input
     T_actual_text = st.text_area(
         "Actual Film Thickness T (mm) Data per Spot",
         key="t_actual_input",
@@ -77,7 +57,6 @@ with input_col1:
     )
     
     button_C = st.button("🔵 Start Heavy Metal Concentration C Estimation", key="btn_c", type="primary")
-
 
 with input_col2:
     st.subheader("② ImageJ Final Area Input")
@@ -89,13 +68,7 @@ with input_col2:
         value="500.0\n515.5\n495.0\n510.5", 
         help="Paste the final measured area (mm²) for each hydrogel spot from ImageJ."
     )
-
 st.markdown("---")
-
-
-# -----------------------------------------------------
-# ANALYSIS AND OUTPUT LOGIC
-# -----------------------------------------------------
 
 if button_C:
     try:
@@ -129,10 +102,10 @@ if button_C:
 
         st.header("2. Analysis Results")
         
-        st.subheader(f"✅ Result Summary: Concentration (C) Estimation based on Individual T")
+        st.subheader(f"✅ Result Summary: Individual C Estimation based on T")
         
-        # 🚨 Average C and Std Dev (Metrics) are intentionally removed as requested
-
+        # 🚨 Metric Output Removal (as requested)
+        
         st.warning("⚠️ This estimation is based on the paper's Copper (Cu²⁺) ion formula, and results are only valid within the 50–1000 ppm range.")
         
         st.markdown("---")
@@ -160,7 +133,6 @@ if button_C:
         results_df_sorted = results_df.sort_values(by='Measured_Y(%)', ascending=True).reset_index(drop=True)
         
         st.dataframe(results_df_sorted, use_container_width=True)
-
 
     except ValueError:
         st.error("Input Data Error: All data (Area and Thickness) must be numerical.")
